@@ -8,6 +8,8 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
+    "composite": false,
+    "declaration": false,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
