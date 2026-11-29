@@ -1,1 +1,3 @@
 **/docs/**/*.mdx
+benchmarks
+apps/docs/out

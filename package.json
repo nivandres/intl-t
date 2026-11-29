@@ -29,7 +29,7 @@
     "test:coverage": "bun test --coverage",
     "clean": "tsc -b --clean tsconfig.build.json",
     "format": "prettier --write .",
-    "format:check": "bun run format --check",
+    "format:check": "prettier --check .",
     "lint": "oxlint --fix",
     "typecheck": "tsc",
     "check": "bun run format && bun run lint && bun run typecheck",
