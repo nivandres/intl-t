@@ -23,11 +23,11 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "feed": "^5.2.0",
-    "fumadocs-core": "^16.7.11",
-    "fumadocs-mdx": "^14.2.9",
-    "fumadocs-twoslash": "^3.1.14",
-    "fumadocs-typescript": "^5.2.2",
-    "fumadocs-ui": "^16.7.11",
+    "fumadocs-core": "^16.19.7",
+    "fumadocs-mdx": "^15.6.4",
+    "fumadocs-twoslash": "^4.0.5",
+    "fumadocs-typescript": "^5.6.2",
+    "fumadocs-ui": "^16.19.7",
     "intl-t": "../..",
     "lucide-react": "^1.8.0",
     "next": "^16.2.3",
@@ -37,8 +37,7 @@
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-mdx": "^3.1.1",
-    "tailwind-merge": "^3.5.0",
-    "twoslash": "^0.3.6"
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.1",

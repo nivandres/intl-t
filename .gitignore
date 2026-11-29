@@ -2,6 +2,7 @@
 .env*
 .next
 .source
+.twoslash
 .vercel
 *.tsbuildinfo
 *lock.json

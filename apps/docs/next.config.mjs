@@ -8,7 +8,7 @@ const staticExport = process.env.NEXT_OUTPUT === "export";
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
-  serverExternalPackages: ["typescript", "twoslash"],
+  serverExternalPackages: ["typescript"],
   ...(staticExport
     ? { output: "export", images: { unoptimized: true } }
     : {
