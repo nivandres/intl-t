@@ -1,6 +1,7 @@
 // AI generated test
 import { cleanup, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import type { Metadata, MetadataRoute } from "next";
 import { createElement } from "react";
 import { createNavigation } from "../src/navigation";
 import { TranslationNode } from "../src/translation";
@@ -138,5 +139,15 @@ describe("createNavigation", () => {
 
     nav.redirect("/about");
     expect(calls.redirect).toEqual([["/about", undefined]]);
+  });
+
+  it("resolves alternates and sitemap entries ready for the Next.js metadata API", () => {
+    const nav = createNavigation({ locales: ["en", "es"] });
+
+    const alternates = nav.resolveAlternates("/about", "es") satisfies Metadata["alternates"];
+    expect(alternates).toEqual({ canonical: "/es/about", languages: { en: "/about", es: "/es/about", "x-default": "/about" } });
+
+    const sitemap = nav.resolveSitemap(["/about"], "https://intl-t.dev") satisfies MetadataRoute.Sitemap;
+    expect(sitemap.map(({ url }) => url)).toEqual(["https://intl-t.dev/about", "https://intl-t.dev/es/about"]);
   });
 });

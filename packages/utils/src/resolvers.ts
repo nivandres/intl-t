@@ -55,3 +55,23 @@ export function resolvePath(pathname: string, locales: string[] = this?.allowedL
   let [, l, p] = pathname.match(/(\/[a-z]{2}(?:-[A-Za-z]+)*)(\/.*|$)/) || [];
   return !locales || locales?.some(locale => l?.includes(locale)) ? p || (l ? "/" : pathname) : pathname;
 }
+
+export function resolveAlternates<L extends Locale>(href = "/", locale?: L, origin = "") {
+  const { allowedLocales = [], pathPrefix }: ResolveConfig<L> = this || {};
+  const locales = pathPrefix == "hidden" ? [] : allowedLocales;
+  const url = (locale?: L) => origin + (locale ? (resolveHref.call(this, href, { locale }) as string) : href).replace(/(.)\/$/, "$1");
+  const languages = Object.fromEntries(locales.map(locale => [locale, url(locale)])) as Partial<Record<L, string>> &
+    Record<"x-default", string>;
+  languages["x-default"] = url();
+  return { canonical: url(locales.includes(locale!) ? locale : undefined), languages };
+}
+
+export function resolveSitemap<E extends { url: string }>(pages: (string | E)[], origin = "") {
+  return pages.flatMap(page => {
+    const { url, ...entry } = (typeof page == "string" ? { url: page } : page) as E;
+    const { languages } = resolveAlternates.call(this, url, undefined, origin);
+    const { "x-default": base, ...localized } = languages;
+    const urls = Object.values(localized) as string[];
+    return (urls.length ? urls : [base]).map(url => ({ ...entry, url, alternates: { languages } }));
+  });
+}

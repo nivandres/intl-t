@@ -1,7 +1,7 @@
 // AI generated test
 import { state } from "@intl-t/format/state";
 import { afterEach, describe, expect, it } from "bun:test";
-import { resolveHref, resolveLocale, resolvePath } from "../src/resolvers";
+import { resolveAlternates, resolveHref, resolveLocale, resolvePath, resolveSitemap } from "../src/resolvers";
 
 const localeDescriptor = Object.getOwnPropertyDescriptor(state, "locale");
 
@@ -133,6 +133,66 @@ describe("resolvers", () => {
       expect(resolvePath("/es")).toBe("/");
       expect(resolvePath("/docs")).toBe("/docs");
       expect(resolvePath("/")).toBe("/");
+    });
+  });
+
+  describe("resolveAlternates", () => {
+    const config = { allowedLocales: ["en", "es"], defaultLocale: "en", pathPrefix: "default" as const };
+
+    it("maps every locale to its href and the unprefixed path to x-default", () => {
+      expect(resolveAlternates.call(config, "/about", "es")).toEqual({
+        canonical: "/es/about",
+        languages: { en: "/about", es: "/es/about", "x-default": "/about" },
+      });
+    });
+
+    it("prefixes every locale with the always path prefix and keeps x-default unprefixed", () => {
+      expect(resolveAlternates.call({ ...config, pathPrefix: "always" }, "/about", "en").languages).toEqual({
+        en: "/en/about",
+        es: "/es/about",
+        "x-default": "/about",
+      });
+    });
+
+    it("never emits a trailing slash for the root path", () => {
+      expect(resolveAlternates.call(config, "/", "es")).toEqual({ canonical: "/es", languages: { en: "/", es: "/es", "x-default": "/" } });
+    });
+
+    it("prepends the origin to every url", () => {
+      expect(resolveAlternates.call(config, "/about", "es", "https://intl-t.dev").canonical).toBe("https://intl-t.dev/es/about");
+    });
+
+    it("falls back to the x-default canonical for unknown locales and hidden prefixes", () => {
+      expect(resolveAlternates.call(config, "/about", "fr" as "en").canonical).toBe("/about");
+      expect(resolveAlternates.call({ ...config, pathPrefix: "hidden" }, "/about", "es")).toEqual({
+        canonical: "/about",
+        languages: { "x-default": "/about" },
+      });
+    });
+  });
+
+  describe("resolveSitemap", () => {
+    const config = { allowedLocales: ["en", "es"], defaultLocale: "en", pathPrefix: "default" as const };
+
+    it("emits one entry per locale with the shared alternates", () => {
+      const languages = { en: "https://intl-t.dev/about", es: "https://intl-t.dev/es/about", "x-default": "https://intl-t.dev/about" };
+      expect(resolveSitemap.call(config, ["/about"], "https://intl-t.dev")).toEqual([
+        { url: "https://intl-t.dev/about", alternates: { languages } },
+        { url: "https://intl-t.dev/es/about", alternates: { languages } },
+      ]);
+    });
+
+    it("keeps the extra entry fields on every localized entry", () => {
+      const lastModified = new Date(0);
+      const entries = resolveSitemap.bind(config)([{ url: "/", lastModified, priority: 1 }], "https://intl-t.dev");
+      expect(entries.map(({ url, lastModified, priority }) => [url, lastModified, priority])).toEqual([
+        ["https://intl-t.dev/", lastModified, 1],
+        ["https://intl-t.dev/es", lastModified, 1],
+      ]);
+    });
+
+    it("emits a single entry per page with hidden prefixes", () => {
+      expect(resolveSitemap.call({ ...config, pathPrefix: "hidden" }, ["/about"]).map(({ url }) => url)).toEqual(["/about"]);
     });
   });
 });

@@ -5,7 +5,7 @@ import { createGenerateStaticParams, StaticParamsConfig } from "@intl-t/next/par
 import { getPathname } from "@intl-t/next/request";
 import { RouterConfig, useRouter, useLocale, usePathname } from "@intl-t/next/router";
 import { getLocale, setLocale } from "@intl-t/next/state";
-import { ResolveConfig, resolveHref, resolveLocale, resolvePath } from "@intl-t/utils/resolvers";
+import { ResolveConfig, resolveAlternates, resolveHref, resolveLocale, resolvePath, resolveSitemap } from "@intl-t/utils/resolvers";
 import { redirect as r, permanentRedirect as pr } from "next/navigation";
 import type { FC } from "react";
 
@@ -54,6 +54,8 @@ export function createNavigation<L extends Locale, LC extends FC<any>>(config: I
     resolvePath: resolvePath.bind(config),
     resolveHref: resolveHref.bind(config)<L>,
     resolveLocale: resolveLocale.bind(config)<L>,
+    resolveAlternates: resolveAlternates.bind(config)<L>,
+    resolveSitemap: resolveSitemap.bind(config),
     match: config.match!,
     middleware,
     withMiddleware: config.withMiddleware!,
