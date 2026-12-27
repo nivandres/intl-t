@@ -67,6 +67,15 @@ describe("plural — CLDR categories", () => {
     expect([0, 1, 2, 3].map(n => iv(msg, { n }))).toEqual(["nobody", "only you", "you and 1 other", "you and 2 others"]);
   });
 
+  it("applies the offset to # for numeric strings without shifting exact matches", () => {
+    const msg = "{n, plural, offset:1 =1 {only you (# guests)} one {# guest} other {# guests}}";
+    expect(["1", "2", "3"].map(n => iv(msg, { n }))).toEqual(["only you (0 guests)", "1 guest", "2 guests"]);
+  });
+
+  it("prints the same adjusted number used to select the ordinal suffix for numeric strings", () => {
+    expect(iv("{n, selectordinal, offset:1 one {#st} two {#nd} other {#th}}", { n: "3" })).toBe("2nd");
+  });
+
   it("prefers an exact match over the category, whatever the order", () => {
     expect(iv("{n, plural, one {category} =1 {exact} other {other}}", { n: 1 })).toBe("exact");
   });

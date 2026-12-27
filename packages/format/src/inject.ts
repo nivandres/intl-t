@@ -215,7 +215,7 @@ export function injectVariables<T extends string, V extends Values>(
             } catch {}
           }
         if (icu && value === undefined) value = instructions.find(({ name }) => name === "other")?.val;
-        if (typeof v === "number") {
+        if (typeof v === "number" || (icu && options.offset)) {
           if (options.offset) v -= options.offset;
           if (options.scale) v *= options.scale;
           if (action.match(/\bint/i)) v = Math.floor(v);
